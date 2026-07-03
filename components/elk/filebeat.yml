@@ -1,0 +1,48 @@
+filebeat.inputs:
+  - type: filestream
+    id: docker-containers
+    enabled: true
+    paths:
+      - /var/lib/docker/containers/*/*.log
+    parsers:
+      - container: ~
+    fields:
+      project: smart-app
+      environment: production
+      source: docker-container
+    fields_under_root: false
+
+  - type: filestream
+    id: app-logs
+    enabled: true
+    paths:
+      - /var/log/myapp/*.log
+    parsers:
+      - multiline:
+          type: pattern
+          pattern: '^[0-9]{4}-[0-9]{2}-[0-9]{2}'
+          negate: true
+          match: after
+    fields:
+      project: smart-app
+      environment: production
+      source: app-log
+    fields_under_root: false
+
+processors:
+  - add_host_metadata: ~
+  - drop_event:
+      when:
+        or:
+          - contains:
+              message: "/actuator/health"
+          - contains:
+              message: "/actuator/prometheus"
+
+output.elasticsearch:
+  hosts: ["http://elasticsearch:9200"]
+  indices:
+    - index: "smart-app-%{[agent.version]}-%{+yyyy.MM.dd}"
+
+setup.template.name: "smart-app"
+setup.template.pattern: "smart-app-*"
