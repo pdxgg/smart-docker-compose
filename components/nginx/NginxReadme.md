@@ -29,9 +29,9 @@ http://127.0.0.1/health
 | `./html:/usr/share/nginx/html` | `docker-compose.yml` | 静态资源目录 |
 | `./certs:/etc/nginx/certs` | `docker-compose.yml` | HTTPS 证书目录 |
 
-## 反向代理 Gateway 示例
+## 反向代理后端服务示例
 
-如果 Gateway 在宿主机 `8080`：
+如果后端服务在宿主机 `8080`：
 
 ```env
 UPSTREAM_HOST=host.docker.internal
@@ -39,10 +39,10 @@ UPSTREAM_PORT=8080
 SERVER_NAME=api.example.com
 ```
 
-如果 Gateway 和 Nginx 在同一个 Docker 网络，应使用服务名：
+如果后端服务和 Nginx 在同一个 Docker 网络，应使用服务名：
 
 ```env
-UPSTREAM_HOST=gateway
+UPSTREAM_HOST=backend-service
 UPSTREAM_PORT=8080
 ```
 

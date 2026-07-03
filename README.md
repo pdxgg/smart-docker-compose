@@ -13,7 +13,6 @@
 | Elasticsearch + Kibana + Filebeat | [`components/elk/ElkReadme.md`](components/elk/ElkReadme.md) | 单节点日志检索方案，适合开发/小规模部署 |
 | Nacos | [`components/nacos/NacosReadme.md`](components/nacos/NacosReadme.md) | 注册中心/配置中心，外置 MySQL 持久化 |
 | Sentinel Dashboard | [`components/sentinel/SentinelReadme.md`](components/sentinel/SentinelReadme.md) | Sentinel 控制台容器化模板 |
-| Spring Cloud Gateway | [`components/gateway/GatewayReadme.md`](components/gateway/GatewayReadme.md) | 网关应用容器化模板 |
 | Seata | [`components/seata/SeataReadme.md`](components/seata/SeataReadme.md) | 分布式事务协调器，DB 存储模式 |
 | RocketMQ | [`components/rocketmq/RocketmqReadme.md`](components/rocketmq/RocketmqReadme.md) | NameServer、Broker、Dashboard 单机模板 |
 | Kafka | [`components/kafka/KafkaReadme.md`](components/kafka/KafkaReadme.md) | KRaft 单节点 Kafka 与 Kafka UI |
@@ -23,7 +22,7 @@
 
 Docker Compose 适合学习、开发、小型生产、单机私有化交付和中间件部署模板沉淀。对于正式生产环境，需要区分无状态服务和有状态服务：
 
-- Spring Boot、Gateway、Nginx、Sentinel Dashboard 这类服务相对无状态，适合容器化，后续迁移到 Kubernetes 也比较自然。
+- Spring Boot 业务应用、项目内的 Gateway 网关服务、Nginx、Sentinel Dashboard 这类服务相对无状态，适合容器化；但 Gateway 的路由、过滤器、鉴权和负载均衡策略通常属于具体项目代码，不作为本仓库的独立通用组件维护。
 - MySQL、Redis、Kafka、RocketMQ、Elasticsearch 这类组件有数据状态，核心风险在磁盘、复制、备份、恢复和故障切换，不应像普通应用一样随意扩缩容。
 - 核心数据库在中大型生产环境中优先使用云托管服务，例如 RDS、云 Redis、云 Kafka，或者部署在专用服务器/虚拟机上，并做好主从、高可用、备份、监控和恢复演练。
 - 数据库可以部署在 Kubernetes，但前提是团队具备成熟的 StatefulSet、PVC、StorageClass、Operator、备份恢复和故障切换能力。没有这些能力时，把核心数据库放进 K8s 反而会增加风险。
