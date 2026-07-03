@@ -1,0 +1,50 @@
+server:
+  port: 7091
+
+spring:
+  application:
+    name: seata-server
+
+console:
+  user:
+    username: seata
+    password: seata
+
+seata:
+  config:
+    type: nacos
+    nacos:
+      server-addr: ${NACOS_SERVER_ADDR}
+      namespace: ${NACOS_NAMESPACE}
+      group: ${NACOS_GROUP}
+      username: ${NACOS_USERNAME}
+      password: ${NACOS_PASSWORD}
+      data-id: seataServer.properties
+  registry:
+    type: nacos
+    nacos:
+      application: seata-server
+      server-addr: ${NACOS_SERVER_ADDR}
+      namespace: ${NACOS_NAMESPACE}
+      group: ${NACOS_GROUP}
+      username: ${NACOS_USERNAME}
+      password: ${NACOS_PASSWORD}
+  server:
+    service-port: 8091
+  store:
+    mode: db
+    db:
+      datasource: druid
+      db-type: mysql
+      driver-class-name: com.mysql.cj.jdbc.Driver
+      url: ${STORE_DB_URL}
+      user: ${STORE_DB_USER}
+      password: ${STORE_DB_PASSWORD}
+      min-conn: 5
+      max-conn: 30
+      global-table: global_table
+      branch-table: branch_table
+      lock-table: lock_table
+      distributed-lock-table: distributed_lock
+      query-limit: 100
+      max-wait: 5000

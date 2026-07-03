@@ -1,0 +1,29 @@
+services:
+  seata-server:
+    image: ${SEATA_IMAGE:-apache/seata-server:2.3.0}
+    container_name: ${SEATA_CONTAINER_NAME:-smart-seata}
+    restart: unless-stopped
+    environment:
+      SEATA_IP: ${SEATA_IP:-127.0.0.1}
+      SEATA_PORT: ${SEATA_PORT:-8091}
+      STORE_DB_URL: ${SEATA_STORE_DB_URL:?set SEATA_STORE_DB_URL in .env}
+      STORE_DB_USER: ${SEATA_STORE_DB_USER:?set SEATA_STORE_DB_USER in .env}
+      STORE_DB_PASSWORD: ${SEATA_STORE_DB_PASSWORD:?set SEATA_STORE_DB_PASSWORD in .env}
+      NACOS_SERVER_ADDR: ${NACOS_SERVER_ADDR:-127.0.0.1:8848}
+      NACOS_NAMESPACE: ${NACOS_NAMESPACE:-}
+      NACOS_GROUP: ${NACOS_GROUP:-SEATA_GROUP}
+      NACOS_USERNAME: ${NACOS_USERNAME:-nacos}
+      NACOS_PASSWORD: ${NACOS_PASSWORD:?set NACOS_PASSWORD in .env}
+      TZ: ${TZ:-Asia/Shanghai}
+    ports:
+      - "${SEATA_PORT:-8091}:8091"
+      - "${SEATA_CONSOLE_PORT:-7091}:7091"
+    volumes:
+      - ./resources/application.yml:/seata-server/resources/application.yml:ro
+      - ./logs:/root/logs/seata
+    networks:
+      - seata-net
+
+networks:
+  seata-net:
+    driver: bridge

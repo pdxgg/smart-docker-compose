@@ -1,0 +1,23 @@
+services:
+  sentinel-dashboard:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ${SENTINEL_CONTAINER_NAME:-smart-sentinel}
+    restart: unless-stopped
+    environment:
+      SENTINEL_PORT: ${SENTINEL_PORT:-8858}
+      SENTINEL_AUTH_USERNAME: ${SENTINEL_AUTH_USERNAME:-sentinel}
+      SENTINEL_AUTH_PASSWORD: ${SENTINEL_AUTH_PASSWORD:?set SENTINEL_AUTH_PASSWORD in .env}
+      JAVA_OPTS: ${JAVA_OPTS:--Xms256m -Xmx512m}
+      TZ: ${TZ:-Asia/Shanghai}
+    ports:
+      - "${SENTINEL_PORT:-8858}:8858"
+    volumes:
+      - ./logs:/logs
+    networks:
+      - sentinel-net
+
+networks:
+  sentinel-net:
+    driver: bridge

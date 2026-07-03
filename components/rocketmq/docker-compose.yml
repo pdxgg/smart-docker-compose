@@ -1,0 +1,54 @@
+services:
+  namesrv:
+    image: ${ROCKETMQ_IMAGE:-apache/rocketmq:5.3.2}
+    container_name: ${NAMESRV_CONTAINER_NAME:-smart-rocketmq-namesrv}
+    restart: unless-stopped
+    command: sh mqnamesrv
+    environment:
+      JAVA_OPT_EXT: ${JAVA_OPT_EXT:--Xms512m -Xmx512m -Xmn256m}
+      TZ: ${TZ:-Asia/Shanghai}
+    ports:
+      - "${NAMESRV_PORT:-9876}:9876"
+    volumes:
+      - ./logs/namesrv:/home/rocketmq/logs
+    networks:
+      - rocketmq-net
+
+  broker:
+    image: ${ROCKETMQ_IMAGE:-apache/rocketmq:5.3.2}
+    container_name: ${BROKER_CONTAINER_NAME:-smart-rocketmq-broker}
+    restart: unless-stopped
+    command: sh mqbroker -n namesrv:9876 -c /home/rocketmq/conf/broker.conf
+    environment:
+      JAVA_OPT_EXT: ${JAVA_OPT_EXT:--Xms512m -Xmx512m -Xmn256m}
+      TZ: ${TZ:-Asia/Shanghai}
+    ports:
+      - "${BROKER_PORT:-10911}:10911"
+      - "${BROKER_FAST_PORT:-10909}:10909"
+    volumes:
+      - ./conf/broker.conf:/home/rocketmq/conf/broker.conf:ro
+      - ./store:/home/rocketmq/store
+      - ./logs/broker:/home/rocketmq/logs
+    depends_on:
+      - namesrv
+    networks:
+      - rocketmq-net
+
+  dashboard:
+    image: ${ROCKETMQ_DASHBOARD_IMAGE:-apacherocketmq/rocketmq-dashboard:latest}
+    container_name: ${DASHBOARD_CONTAINER_NAME:-smart-rocketmq-dashboard}
+    restart: unless-stopped
+    environment:
+      JAVA_OPTS: "-Drocketmq.namesrv.addr=namesrv:9876 -Dserver.port=8080"
+      TZ: ${TZ:-Asia/Shanghai}
+    ports:
+      - "${DASHBOARD_PORT:-8088}:8080"
+    depends_on:
+      - namesrv
+      - broker
+    networks:
+      - rocketmq-net
+
+networks:
+  rocketmq-net:
+    driver: bridge
